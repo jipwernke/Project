@@ -1,0 +1,111 @@
+! inlist_relax
+
+&star_job
+
+   show_log_description_at_start = .false.
+
+   load_saved_model = .true.
+   load_model_filename ='/Users/jipwernke/Documents/Astro/core_relax/core_models/inert_core_relaxed/planet_core_5.0_Mj_3.0_Rj_zbar=0.01_inert_core.mod'
+
+   save_model_when_terminate = .true.
+   save_model_filename ='/Users/jipwernke/Documents/Astro/core_relax/relaxed_models/inert_core_relaxed/planet_relax_5.0_Mj_3.0_Rj_zbar=0.01_inert_core_s=10.0.mod'
+
+
+   write_profile_when_terminate = .TRUE.
+   filename_for_profile_when_terminate ='/Users/jipwernke/Documents/Astro/core_relax/relaxed_models/inert_core_relaxed/planet_relax_5.0_Mj_3.0_Rj_zbar=0.01_inert_core_s=10.0.profile'
+
+   set_initial_cumulative_energy_error = .true.
+   new_cumulative_energy_error = 0d0
+
+   set_initial_age = .true.
+   initial_age = 0.d0 ! in years
+      
+   !pgstar_flag = .true.
+      
+   ! save history of particular params
+   history_columns_file = 'history_columns.list'
+   profile_columns_file = 'profile_columns.list'
+
+   ! insert relax_initial_composition lines here (note that it's not possible to do the timestep control stuff in the same way as relax_initial_entropy)
+   !relax_initial_composition = .true.
+   !relax_composition_filename ='/Users/jipwernke/documents/astro/relax_try/relaxed_models/core_gaussian_relaxed/composition_5.0_Mj_5.0_Rj_zbar=0.01_core_gaussian_s=10.0.dat'
+   
+   ! set the initial timestep to 1 year
+   set_initial_dt = .true.
+   ! relax_composition will finish in 1*dt = 1 year
+   years_for_initial_dt =1
+   ! 1/timescale_for_relax_composition = number of (internal) steps over which composition is relaxed
+   ! e.g. if this == 1d-2, then 100 of these (internal) relaxation steps = 1*dt
+   timescale_for_relax_composition =1d-3
+     
+   ! insert relax_initial_entropy lines here
+   relax_initial_entropy = .true.
+   relax_entropy_filename ='/Users/jipwernke/Documents/Astro/core_relax/relaxed_models/inert_core_relaxed/entropy_5.0_Mj_3.0_Rj_zbar=0.01_inert_core_s=10.0.dat'
+   timescale_for_relax_entropy = 1d-10
+   max_dt_for_relax_entropy = 1d-9
+   num_timescales_for_relax_entropy = 100
+      
+   required_termination_code_string = 'max_age'
+
+   new_rotation_flag = .true.
+   change_rotation_flag = .true.
+   change_initial_rotation_flag = .true.
+   new_omega =2.8d-5
+   set_omega = .true.
+   ! num_steps_to_relax_rotation = 200
+   ! relax_omega_max_yrs_dt = 1d9
+
+/ ! end of star_job namelist   
+&eos
+   use_other_eos_component =.true.
+   use_other_eos_results =.true.
+   eos_integer_ctrl(1) =1
+   eos_integer_ctrl(2) =1
+   eos_character_ctrl(1) ='mesa-planetblend_'
+   eos_logical_ctrl(1) =.false.
+/ ! end of eos namelist
+
+&kap
+   Zbase = 0.017d0
+   kap_file_prefix = 'gs98'
+   kap_lowT_prefix = 'lowT_Freedman11'     
+/ ! end of kap namelist
+
+&atm
+   atm_option = 'T_tau'
+   atm_T_tau_relation = 'Eddington'
+   atm_T_tau_opacity = 'iterated'
+/ ! end of atm namelist
+
+&controls
+   mesh_delta_coeff = 0.25d0
+   
+   convergence_ignore_equL_residuals = .true.
+   make_gradr_sticky_in_solver_iters = .true.
+   mlt_make_surface_no_mixing = .false.   
+   energy_eqn_option = 'dedt'
+   use_gold2_tolerances =.false.
+   
+   ! limit max_model_number as part of test_suite
+   max_model_number = 500
+
+   mixing_length_alpha = 2.0d0
+   max_age = 1.0d4
+   
+   photo_interval = 50
+   profile_interval = 50
+   history_interval = 10
+   terminal_interval = 10
+   write_header_frequency = 50
+
+   ! debugging
+   !report_solver_progress = .true. ! set true to see info about solver iterations
+   !report_ierr = .true. ! if true, produce terminal output when have some internal error
+
+  
+
+
+/ ! end of controls namelist
+
+&pgstar
+/ ! end of pgstar namelist
